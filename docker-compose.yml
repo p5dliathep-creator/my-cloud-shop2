@@ -1,0 +1,27 @@
+services:
+  web:
+    build: ./CloudShop
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      ConnectionStrings__DefaultConnection: Host=db;Database=shopdb;Username=postgres;Password=postgres
+    depends_on:
+      db:
+        condition: service_healthy
+  db:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shopdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d shopdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+volumes:
+  postgres_data:
